@@ -1,318 +1,919 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="am" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>📢 Dash Ultra Broadcast Controller</title>
-    <!-- Socket.io Library -->
-    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <title>📢 Dash Ultra Broadcast Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
         body {
-            background: #0d0f1d;
-            color: #fff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
+            background-color: #050811;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-image:
+                radial-gradient(circle at 10% 0%, rgba(37, 99, 235, 0.16), transparent 40%),
+                radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.12), transparent 35%),
+                radial-gradient(circle at 50% 100%, rgba(234, 179, 8, 0.08), transparent 45%);
+            background-attachment: fixed;
         }
-        .card {
-            background: #171932;
-            width: 100%;
-            max-width: 520px;
-            padding: 25px;
-            border-radius: 14px;
-            border: 1px solid #282c55;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        .glass {
+            background: rgba(13, 20, 38, 0.84);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(59, 130, 246, 0.22);
         }
-        h2 { text-align: center; color: #ff4757; margin-bottom: 20px; }
-        .form-group { margin-bottom: 14px; }
-        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #a4b0be; }
-        input[type="text"], input[type="password"], textarea {
-            width: 100%;
-            padding: 10px;
-            background: #0b0c1b;
-            border: 1px solid #333867;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 14px;
-            outline: none;
+        .glass-dark {
+            background: rgba(7, 11, 22, 0.90);
+            border: 1px solid rgba(148, 163, 184, 0.14);
         }
-        textarea { height: 100px; resize: vertical; }
-        .row { display: flex; gap: 10px; }
-        .row .form-group { flex: 1; }
-        .message-tools { display: flex; gap: 8px; margin-top: 8px; }
-        .message-tools select, .message-tools button {
-            min-height: 38px;
-            padding: 8px;
-            border: 1px solid #333867;
-            border-radius: 6px;
-            background: #0b0c1b;
-            color: #fff;
+        .gradient-blue { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #38bdf8 100%); }
+        .gold-btn {
+            background: linear-gradient(135deg, #facc15 0%, #eab308 50%, #ca8a04 100%);
+            color: #050811;
+            font-weight: 900;
         }
-        .message-tools select { flex: 1; min-width: 0; }
-        .message-tools button { cursor: pointer; background: #333867; }
-        .preview-label { margin: 12px 0 6px; color: #a4b0be; font-size: 13px; font-weight: bold; }
-        #messagePreview { width: 100%; height: 150px; border: 1px solid #333867; border-radius: 6px; background: #fff; }
-
-        /* Progress Bar */
-        .progress-container {
-            margin: 20px 0 10px;
-            background: #0b0c1b;
-            border-radius: 8px;
-            height: 22px;
-            width: 100%;
-            overflow: hidden;
-            border: 1px solid #333867;
-            position: relative;
-            display: none;
-        }
-        .progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #ff4757, #2ed573);
-            transition: width 0.2s;
-        }
-        .progress-text {
-            position: absolute;
-            width: 100%;
-            text-align: center;
-            font-size: 12px;
-            font-weight: bold;
-            line-height: 22px;
-            color: #fff;
-            text-shadow: 1px 1px 2px #000;
-        }
-
-        .stats-text {
-            font-size: 13px;
-            text-align: center;
-            margin-bottom: 15px;
-            color: #7bed9f;
-            display: none;
-        }
-
-        /* Action Buttons */
-        .btn-main {
-            width: 100%;
-            padding: 12px;
-            background: #ff4757;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        .btn-controls {
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
-            display: none;
-        }
-        .btn-pause { flex: 1; background: #eccc68; color: #1e272e; padding: 10px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
-        .btn-stop { flex: 1; background: #ff4757; color: white; padding: 10px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
-
-        #alertBox {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 13px;
-            display: none;
-            text-align: center;
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tg-chat-bg {
+            background-color: #0e1621;
+            background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 18px 18px;
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen p-3 md:p-6">
 
-<div class="card">
-    <h2>📢 Dash ማስታወቂያ መቆጣጠሪያ</h2>
-
-    <div class="form-group">
-        <label>🌐 የ Render ሊንክ :</label>
-        <input type="text" id="serverUrl" placeholder="https://dashbingo.onrender.com">
-    </div>
-
-    <div class="form-group">
-        <label>🔑 Admin Key :</label>
-        <input type="password" id="adminKey" placeholder="super_secret_dash_admin_2026">
-    </div>
-
-    <div class="form-group">
-        <label>🖼️ የምስል ሊንክ (Photo URL) :</label>
-        <input type="text" id="imageUrl" placeholder="https://i.ibb.co/banner.jpg">
-    </div>
-
-    <div class="form-group">
-        <label for="message">📝 ሙሉ መልእክት (አማርኛ/HTML — አማራጭ) :</label>
-        <textarea id="message" placeholder="🔥 &lt;b&gt;የBingo ጨዋታው ተጀምሯል!&lt;/b&gt; አሁኑኑ ይቀላቀሉ።"></textarea>
-        <div class="message-tools">
-            <select id="messageTemplate" aria-label="የመልእክት አብነት ይምረጡ">
-                <option value="">የአማርኛ መልእክት አብነት ይምረጡ...</option>
-                <option value="launch">🎉 ጨዋታ ተጀምሯል</option>
-                <option value="invite">👥 ጓደኛ ይጋብዙ</option>
-                <option value="reminder">⏰ አስታዋሽ</option>
-                <option value="thanks">💚 ምስጋና</option>
-                <option value="challenge">🎯 የዛሬ ፈተና</option>
-                <option value="quick">⚡ ፈጣን ጨዋታ</option>
-                <option value="weekend">🌟 የቅዳሜና እሁድ ደስታ</option>
-                <option value="team">🤝 በቡድን ይጫወቱ</option>
-                <option value="focus">🔢 ቁጥሮቹን ይከታተሉ</option>
-                <option value="break">☕ የእረፍት ጊዜ ጨዋታ</option>
-                <option value="newround">🚀 አዲስ ዙር</option>
-                <option value="evening">🌙 የምሽት ጨዋታ</option>
-                <option value="morning">☀️ የጠዋት ደስታ</option>
-                <option value="community">💬 ማህበረሰቡን ይቀላቀሉ</option>
-                <option value="ready">🙌 ዝግጁ ነዎት?</option>
-                <option value="fun">😄 ደስታ ይጀምር</option>
-                <option value="strategy">🧠 ስትራቴጂዎን ይጠቀሙ</option>
-                <option value="lunch">🍽️ የምሳ እረፍት</option>
-                <option value="countdown">⏳ ቆጠራው ጀምሯል</option>
-                <option value="welcome">🎈 እንኳን ደህና መጡ</option>
-                <option value="cheer">👏 እንበረታታ</option>
-                <option value="tonight">🎮 ዛሬ ማታ እንጫወት</option>
-                <option value="sharejoy">💚 ደስታውን ይጋሩ</option>
-                <option value="joinnow">📣 አሁኑኑ ይቀላቀሉ</option>
-                <option value="nextgame">✨ ቀጣዩን ጨዋታ ይቀላቀሉ</option>
-            </select>
-            <button type="button" onclick="insertMessageTemplate()">አብነቱን ጨምር</button>
+    <!-- TOP BAR -->
+    <header class="max-w-6xl mx-auto mb-5 glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
+        <div class="flex items-center gap-3">
+            <img src="https://i.postimg.cc/Bv4zLkh5/20261005-200757.jpg" alt="Dash" class="w-11 h-11 rounded-2xl object-cover border-2 border-yellow-400/80 shadow-lg">
+            <div>
+                <h1 class="text-base md:text-lg font-black tracking-tight text-white flex items-center gap-2">
+                    DASH ULTRA BROADCAST STUDIO <span class="text-yellow-400">⚡</span>
+                </h1>
+                <p class="text-[11px] text-slate-400">Dash Bingo & Fast Keno — ፈጣን ማስታወቂያ እና የተጠቃሚ መምረጫ ማዕከል</p>
+            </div>
         </div>
-        <div class="preview-label">የመልእክት ቅድመ እይታ</div>
-        <iframe id="messagePreview" title="የመልእክት ቅድመ እይታ" sandbox></iframe>
-    </div>
 
-    <div class="row">
-        <div class="form-group">
-            <label>🔘 Button Text :</label>
-            <input type="text" id="buttonText" value="🎮 አሁኑኑ ተጫወቱ">
+        <div class="flex items-center gap-2">
+            <span id="connBadge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-700 text-slate-400 flex items-center gap-1.5">
+                <span id="connDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="connText">ያልተገናኘ</span>
+            </span>
+            <button onclick="connectAndLoadCounts()" class="gradient-blue text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plug"></i> አገናኝ & ቁጠር
+            </button>
         </div>
-        <div class="form-group">
-            <label>🔗 Button Link :</label>
-            <input type="text" id="buttonUrl" value="https://t.me/dashbingobot/eth">
+    </header>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- LEFT COLUMN (7 cols): SETTINGS, TEMPLATES, COMPOSER, AUDIENCE -->
+        <div class="lg:col-span-7 space-y-4">
+
+            <!-- 1. SERVER & AUTH CONNECTION -->
+            <div class="glass rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-server"></i> 1. የሰርቨር ግንኙነት (Server & Auth)
+                    </h2>
+                    <span class="text-[10px] text-slate-400">በራስ-ሰር ይቀመጣል</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-300 block mb-1">🌐 የ Render Server URL</label>
+                        <input type="text" id="serverUrl" placeholder="https://dashserver-wyol.onrender.com" class="w-full text-xs font-mono px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-300 block mb-1">🔑 Admin Key</label>
+                        <input type="password" id="adminKey" placeholder="ADMIN_SECRET" class="w-full text-xs font-mono px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. TARGET AUDIENCE & SPEED -->
+            <div class="glass rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-xs font-black text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-users-viewfinder"></i> 2. የሰዎቹ መምረጫ (Target Audience)
+                    </h2>
+                    <button onclick="fetchAudienceCounts()" class="text-[11px] font-bold text-blue-300 hover:text-white flex items-center gap-1 bg-blue-500/10 border border-blue-500/30 px-2.5 py-1 rounded-xl">
+                        <i class="fa-solid fa-rotate"></i> ብዛት አድስ
+                    </button>
+                </div>
+
+                <!-- Audience Pills Grid -->
+                <div id="audienceGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Custom Audience Box -->
+                <div id="customAudienceBox" class="hidden glass-dark rounded-2xl p-3 space-y-2.5 border border-yellow-500/30">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-xs font-black text-yellow-300">🎯 የተመረጡ Telegram IDs (<span id="customSelectedCount">0</span>)</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="openUserPickerModal()" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-black flex items-center gap-1">
+                                <i class="fa-solid fa-magnifying-glass"></i> ሰዎችን ፈልገህ ምረጥ
+                            </button>
+                            <button type="button" onclick="clearCustomIds()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-bold">አጽዳ</button>
+                        </div>
+                    </div>
+                    <textarea id="customTelegramIds" oninput="updateCustomCount()" rows="2" placeholder="Telegram IDs በኮማ ወይም በአዲስ መስመር ያስገቡ (ምሳሌ: 12345678, 98765432)" class="w-full text-xs font-mono p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-emerald-300 outline-none focus:border-yellow-400"></textarea>
+                </div>
+
+                <!-- Speed Mode -->
+                <div class="pt-1">
+                    <label class="text-[11px] font-bold text-slate-300 block mb-1.5">⚡ የመላኪያ ፍጥነት (Broadcast Speed)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setSpeedMode('FAST', this)" class="speed-btn py-2 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-300 text-xs font-black transition">
+                            ⚡ ULTRA FAST<br><span class="text-[9px] font-normal text-slate-300">~25 መልእክት / ሰከንድ</span>
+                        </button>
+                        <button type="button" onclick="setSpeedMode('NORMAL', this)" class="speed-btn py-2 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition hover:border-slate-600">
+                            🚀 NORMAL<br><span class="text-[9px] font-normal text-slate-400">~12 መልእክት / ሰከንድ</span>
+                        </button>
+                        <button type="button" onclick="setSpeedMode('SAFE', this)" class="speed-btn py-2 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition hover:border-slate-600">
+                            🛡️ SAFE<br><span class="text-[9px] font-normal text-slate-400">~6 መልእክት / ሰከንድ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. RICH TEMPLATE STUDIO (BINGO, KENO, DEPOSIT/WITHDRAW, PROMO) -->
+            <div class="glass rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-xs font-black text-yellow-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 3. ዝግጁ የአማርኛ መልእክት አማራጮች (32+ Templates)
+                    </h2>
+                    <span class="text-[10px] text-emerald-400 font-bold">አንድ ንክኪ = ሙሉ መልእክት + ቁልፍ</span>
+                </div>
+
+                <!-- Category Filter Tabs -->
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="templateCatTabs">
+                    <button onclick="filterTemplates('ALL', this)" class="tcat-btn px-3 py-1.5 rounded-xl text-[11px] font-black gradient-blue text-white whitespace-nowrap">ሁሉም (All)</button>
+                    <button onclick="filterTemplates('FINANCE', this)" class="tcat-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">💳 CBE / ዲፖዚት / ዊዝድሮው</button>
+                    <button onclick="filterTemplates('BINGO', this)" class="tcat-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">⚡ Dash Bingo</button>
+                    <button onclick="filterTemplates('KENO', this)" class="tcat-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">🎱 Fast Keno</button>
+                    <button onclick="filterTemplates('PROMO', this)" class="tcat-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">🎁 ቦነስ / ሽልማት / Win-Back</button>
+                </div>
+
+                <!-- Templates Clickable Cards -->
+                <div id="templateCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- 4. COMPOSER (IMAGE, MESSAGE, BUTTON) -->
+            <div class="glass rounded-3xl p-4 space-y-3">
+                <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square text-blue-400"></i> 4. መልእክት ማዘጋጃ (Message & Media)
+                </h2>
+
+                <!-- Image URL + Quick Banner Presets -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center flex-wrap gap-1">
+                        <label class="text-[11px] font-bold text-slate-300">🖼️ የምስል ሊንክ (Photo URL — አማራጭ)</label>
+                        <div class="flex gap-1.5 text-[10px] font-bold">
+                            <button type="button" onclick="setBanner('https://i.postimg.cc/Bv4zLkh5/20261005-200757.jpg')" class="px-2 py-0.5 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-500/30 hover:bg-blue-500/25">⚡ Bingo Banner</button>
+                            <button type="button" onclick="setBanner('https://i.postimg.cc/598fKqX8/Screenshot-20261020-164447-Chrome(1)(1).jpg')" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25">🎱 Keno Banner</button>
+                            <button type="button" onclick="setBanner('')" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">ምስል አጥፋ</button>
+                        </div>
+                    </div>
+                    <input type="text" id="imageUrl" oninput="updatePreview()" placeholder="https://..." class="w-full text-xs font-mono px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-blue-500">
+                </div>
+
+                <!-- Formatting Toolbar -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between flex-wrap gap-1">
+                        <label class="text-[11px] font-bold text-slate-300">📝 ሙሉ መልእክት (Telegram HTML)</label>
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" onclick="wrapSelection('<b>', '</b>')" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-black">B</button>
+                            <button type="button" onclick="wrapSelection('<i>', '</i>')" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] italic">I</button>
+                            <button type="button" onclick="wrapSelection('<code>', '</code>')" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono">&lt;/&gt;</button>
+                            <button type="button" onclick="insertEmoji('⚡')" class="px-1.5 py-0.5 rounded bg-slate-900 text-xs">⚡</button>
+                            <button type="button" onclick="insertEmoji('🎱')" class="px-1.5 py-0.5 rounded bg-slate-900 text-xs">🎱</button>
+                            <button type="button" onclick="insertEmoji('🏦')" class="px-1.5 py-0.5 rounded bg-slate-900 text-xs">🏦</button>
+                            <button type="button" onclick="insertEmoji('💰')" class="px-1.5 py-0.5 rounded bg-slate-900 text-xs">💰</button>
+                            <button type="button" onclick="insertEmoji('🔥')" class="px-1.5 py-0.5 rounded bg-slate-900 text-xs">🔥</button>
+                            <button type="button" onclick="insertEmoji('🏆')" class="px-1.5 py-0.5 rounded bg-slate-900 text-xs">🏆</button>
+                        </div>
+                    </div>
+                    <textarea id="message" oninput="updatePreview()" rows="6" placeholder="🔥 <b>የBingo ጨዋታው ተጀምሯል!</b>&#10;&#10;አሁኑኑ ይቀላቀሉ!" class="w-full text-xs leading-relaxed p-3 rounded-2xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <!-- Inline Button Settings -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-300 block mb-1">🔘 Button Text</label>
+                        <input type="text" id="buttonText" oninput="updatePreview()" value="🎮 አሁኑኑ ተጫወቱ" class="w-full text-xs px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-300 block mb-1">🔗 Button Link</label>
+                        <input type="text" id="buttonUrl" oninput="updatePreview()" value="https://t.me/dashbingobot/eth" class="w-full text-xs font-mono px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex gap-1.5 flex-wrap text-[10px] font-bold">
+                        <button type="button" onclick="setButtonPreset('🎮 አሁኑኑ ይጫወቱ', 'https://t.me/dashbingobot/eth')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">🎮 Play Link</button>
+                        <button type="button" onclick="setButtonPreset('💳 አሁኑኑ ዲፖዚት ያድርጉ', 'https://t.me/dashbingobot/eth')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">💳 Deposit</button>
+                        <button type="button" onclick="setButtonPreset('🎱 Fast Keno ይጫወቱ', 'https://t.me/dashbingobot/eth')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">🎱 Keno</button>
+                        <button type="button" onclick="setButtonPreset('💬 ኤጀንት ያነጋግሩ', 'https://t.me/Dashagent1')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white">💬 Agent</button>
+                    </div>
+                    <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                        <input type="checkbox" id="isWebApp" class="rounded bg-slate-900 border-slate-700">
+                        <span>WebApp Button (Direct HTTPS only)</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN (5 cols): TELEGRAM LIVE PREVIEW & LAUNCHPAD -->
+        <div class="lg:col-span-5 space-y-4">
+            <div class="lg:sticky lg:top-6 space-y-4">
+
+                <!-- TELEGRAM CHAT LIVE PREVIEW -->
+                <div class="glass rounded-3xl p-4 space-y-3 shadow-2xl">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-brands fa-telegram text-sky-400 text-sm"></i> የቴሌግራም ቀጥታ እይታ (Preview)
+                        </h3>
+                        <span class="text-[10px] text-slate-400 font-mono">parse_mode: HTML</span>
+                    </div>
+
+                    <div class="tg-chat-bg rounded-2xl p-3.5 border border-slate-800/90 min-h-[260px] flex flex-col justify-end">
+                        <div class="max-w-[92%] space-y-1">
+                            <div class="bg-[#182533] rounded-2xl rounded-bl-sm overflow-hidden border border-white/5 shadow-lg">
+                                <img id="previewImg" src="" alt="" class="w-full max-h-44 object-cover hidden">
+                                <iframe id="messagePreview" title="Preview" sandbox class="w-full min-h-[140px] border-0 bg-transparent"></iframe>
+                            </div>
+                            <div id="previewBtnWrap" class="w-full">
+                                <div id="previewInlineBtn" class="w-full py-2 px-3 rounded-xl bg-[#2b5278]/90 text-center text-xs font-bold text-white border border-white/10">
+                                    🎮 አሁኑኑ ተጫወቱ
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LAUNCHPAD & LIVE TELEMETRY -->
+                <div class="glass rounded-3xl p-4 space-y-3 border border-yellow-500/30 shadow-2xl">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-400 font-bold">የተመረጠው ቡድን፦</span>
+                        <span id="summaryAudience" class="font-black text-emerald-400">ሁሉም ተጠቃሚዎች (ALL)</span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div id="progContainer" class="hidden space-y-2">
+                        <div class="w-full h-6 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative">
+                            <div id="progBar" class="h-full w-0 bg-gradient-to-r from-blue-500 via-emerald-400 to-yellow-400 transition-all duration-200"></div>
+                            <div id="progText" class="absolute inset-0 flex items-center justify-center text-[11px] font-black text-white drop-shadow">0%</div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block">ጠቅላላ</span>
+                                <b id="statTotal" class="text-white">0</b>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30">
+                                <span class="text-[9px] text-emerald-400 block">የተላከ ✅</span>
+                                <b id="statSent" class="text-emerald-400">0</b>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-red-500/30">
+                                <span class="text-[9px] text-red-400 block">ያልተላከ ❌</span>
+                                <b id="statFailed" class="text-red-400">0</b>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="startBtn" onclick="startBroadcast()" class="w-full gold-btn py-3.5 rounded-2xl text-sm shadow-xl active:scale-95 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>🚀 ማስታወቂያ መላክ ጀምር</span>
+                    </button>
+
+                    <div id="controlButtons" class="hidden grid grid-cols-2 gap-2">
+                        <button id="pauseBtn" onclick="togglePause()" class="py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs active:scale-95 transition">⏸️ Pause</button>
+                        <button onclick="stopBroadcast()" class="py-3 rounded-2xl bg-red-600 text-white font-black text-xs active:scale-95 transition">⏹️ Stop</button>
+                    </div>
+
+                    <div id="alertBox" class="hidden p-3 rounded-2xl text-xs font-bold text-center"></div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 🔍 USER PICKER MODAL (SEARCH & SELECT SPECIFIC USERS) -->
+    <div id="userPickerModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl z-50 hidden flex items-center justify-center p-4">
+        <div class="glass rounded-3xl max-w-lg w-full p-4 space-y-3 border border-blue-500/40 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                <h3 class="text-xs font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-check text-emerald-400"></i> ተጠቃሚዎችን ፈልገህ ምረጥ
+                </h3>
+                <button onclick="closeUserPickerModal()" class="w-7 h-7 rounded-xl bg-slate-800 text-slate-400 hover:text-white text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="userSearchInput" oninput="debounceUserSearch()" placeholder="በስም፣ @username ወይም Telegram ID ፈልግ..." class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-blue-500">
+                <button onclick="loadUsersForPicker()" class="px-3 py-2 rounded-xl gradient-blue text-white text-xs font-black">ፈልግ</button>
+            </div>
+
+            <div class="flex justify-between items-center text-[10px] text-slate-400 px-1">
+                <span>የተመረጡት ወዲያውኑ ወደ Custom IDs ይገባሉ</span>
+                <button onclick="selectAllLoadedUsers()" class="text-blue-400 font-bold hover:underline">የታዩትን ሁሉ ምረጥ</button>
+            </div>
+
+            <div id="userPickerList" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+                <div class="text-center text-xs text-slate-500 py-8">ተጠቃሚዎችን ለማምጣት "ፈልግ" ይጫኑ...</div>
+            </div>
+
+            <button onclick="closeUserPickerModal()" class="w-full gold-btn py-2.5 rounded-xl text-xs">
+                እሺ — ተመርጠዋል (Done)
+            </button>
         </div>
     </div>
-
-    <!-- Progress Bar Section -->
-    <div class="progress-container" id="progContainer">
-        <div class="progress-bar" id="progBar"></div>
-        <div class="progress-text" id="progText">0%</div>
-    </div>
-    <div class="stats-text" id="statsText">ተልኳል: 0 | አልተሳካም: 0</div>
-
-    <!-- Control Buttons -->
-    <button class="btn-main" id="startBtn" onclick="startBroadcast()">🚀 ማስታወቂያ መላክ ጀምር</button>
-    <div class="btn-controls" id="controlButtons">
-        <button class="btn-pause" id="pauseBtn" onclick="togglePause()">⏸️ Pause</button>
-        <button class="btn-stop" onclick="stopBroadcast()">⏹️ Stop</button>
-    </div>
-
-    <div id="alertBox"></div>
-</div>
 
 <script>
     let socket = null;
+    let socketServerUrl = '';
     let isPaused = false;
+    let selectedAudience = 'ALL';
+    let selectedSpeed = 'FAST';
+    let activeTemplateCat = 'ALL';
+    let audienceCounts = {};
+    let loadedPickerUsers = [];
+    let searchTimer = null;
+
+    const AUDIENCES = [
+        { id: 'ALL', label: 'ሁሉም ተጠቃሚዎች', sub: 'All Users', icon: '🌍', countKey: 'all_users' },
+        { id: 'DEPOSITORS', label: 'ገንዘብ ያስገቡ', sub: 'Depositors', icon: '💳', countKey: 'depositors' },
+        { id: 'NON_DEPOSITORS', label: 'ዲፖዚት ያላደረጉ', sub: 'Never Deposited', icon: '⏳', countKey: 'non_depositors' },
+        { id: 'ACTIVE_BALANCE', label: 'ሒሳብ ያላቸው', sub: 'Balance >= 10 ETB', icon: '💰', countKey: 'active_balance' },
+        { id: 'ZERO_BALANCE', label: 'ሒሳባቸው ያለቀ', sub: 'Balance < 10 ETB', icon: '🪫', countKey: 'zero_balance' },
+        { id: 'WEEKLY_PLAYERS', label: 'የዚህ ሳምንት ተጫዋቾች', sub: 'Bought Cards', icon: '🎟️', countKey: 'weekly_players' },
+        { id: 'WINNERS', label: 'አሸናፊዎች', sub: 'Past Winners', icon: '🏆', countKey: 'winners' },
+        { id: 'NEW_24H', label: 'አዳዲስ (24 ሰዓት)', sub: 'Last 24 Hours', icon: '🆕', countKey: 'new_24h' },
+        { id: 'CUSTOM', label: 'የተመረጡ ሰዎች ብቻ', sub: 'Pick IDs / Search', icon: '🎯', countKey: null }
+    ];
+
+    // 32+ CATCHY AMHARIC TEMPLATES (PURE TELEGRAM HTML WITH \n — NO <br>)
+    const TEMPLATES = [
+        // 💳 FINANCE (CBE / TELEBIRR / FAST DEPOSIT & WITHDRAW)
+        {
+            cat: 'FINANCE',
+            title: '🏦 በ CBE ዲፖዚት ተጀምሯል!',
+            tag: 'CBE + Telebirr',
+            btnText: '💳 በ CBE ዲፖዚት ያድርጉ',
+            body: `🏦 <b>ታላቅ ዜና! በንግድ ባንክ (CBE) አውቶማቲክ ዲፖዚት ተጀምሯል!</b>\n\nከአሁን ጀምሮ በ <b>CBE</b> እና በ <b>ቴሌብር</b> ያስገቡት ገንዘብ ያለምንም መጠበቅ በሰከንዶች ውስጥ ወደ ዋሌትዎ ይገባል! ⚡\n\n✅ <b>ቶሎ Deposit — ቶሎ Withdraw!</b>\n✅ ዝቅተኛው ዲፖዚት <b>50 ETB</b> ብቻ\n✅ ሙሉውን SMS ወይም <code>FT...</code> / <code>v2-...</code> ያስገቡ!\n\nአሁኑኑ ገብተው ይሞክሩት 👇`
+        },
+        {
+            cat: 'FINANCE',
+            title: '⚡ ቶሎ Deposit — ቶሎ Withdraw!',
+            tag: 'Fast Service',
+            btnText: '💸 አሁኑኑ ይጫወቱ',
+            body: `⚡ <b>ቶሎ Deposit — ቶሎ Withdraw!</b>\n\nDash Bingo & Fast Keno ላይ ጊዜ አይባክንም! ⏱️\n\n💳 <b>ማስገቢያ (Deposit)፦</b> በቴሌብር እና በ CBE በሰከንዶች Auto-Verify!\n💸 <b>ማውጫ (Withdraw)፦</b> 100 ETB ሲሞላ ወዲያው ወደ ባንክዎ ወይም ቴሌብርዎ!\n\nመልካም እድል! 🍀`
+        },
+        {
+            cat: 'FINANCE',
+            title: '📲 የ CBE አዲስ v2 ሊንክ ይሰራል!',
+            tag: 'CBE Update',
+            btnText: '🏦 ገንዘብ አስገባ',
+            body: `📲 <b>የ CBE ዲፖዚት ከመቼውም በላይ ቀለለ!</b>\n\nከንግድ ባንክ የደረሰዎትን ሙሉ SMS (<code>https://mbreciept.cbe.com.et/v2-...</code> ቢሆንም <code>FT...</code> ቢሆን) ኮፒ አድርገው Paste ሲያደርጉ ሲስተሙ በራሱ ያረጋግጥልዎታል! ✅\n\nአሁኑኑ 50 ETB አስገብተው ጨዋታ ይጀምሩ! 🚀`
+        },
+        {
+            cat: 'FINANCE',
+            title: '💸 ፈጣን የክፍያ ሰዓት (Instant Payout)',
+            tag: 'Withdraw',
+            btnText: '🎮 ይጫወቱና ያሸንፉ',
+            body: `💸 <b>ያሸነፉትን ገንዘብ በፍጥነት ይውሰዱ!</b>\n\nኤጀንቶቻችን <b>@Dashagent1</b> 24/7 በመስመር ላይ ናቸው! 🟢\n\n1️⃣ ይጫወቱ — 2️⃣ ያሸንፉ — 3️⃣ ወዲያውኑ Withdraw ያድርጉ!\n\n💎 <i>Dash Bingo — ታማኝ እና ፈጣን ክፍያ!</i>`
+        },
+        {
+            cat: 'FINANCE',
+            title: '💳 በ 50 ETB ብቻ ጀምሩ!',
+            tag: 'Low Min',
+            btnText: '💳 50 ETB አስገባ',
+            body: `💳 <b>በ 50 ETB ብቻ ትልቅ ሽልማት ያሸንፉ!</b>\n\nበቴሌብር ወይም በ CBE 50 ETB አስገብተው <b>5 ካርድ</b> መቁረጥ ወይም Fast Keno ላይ <b>5 ዙር</b> መጫወት ይችላሉ!\n\n🔥 <i>ትንሽ አስገብተው ትልቅ የሚያሸንፉበት ቦታ!</i>`
+        },
+        {
+            cat: 'FINANCE',
+            title: '🔐 ደህንነቱ የተጠበቀ አውቶማቲክ ሲስተም',
+            tag: 'Trust',
+            btnText: '🛡️ ወደ ዋሌት ግባ',
+            body: `🔐 <b>የእርስዎ ገንዘብ በአስተማማኝ እጅ ላይ ነው!</b>\n\n✅ ያለ ኤጀንት ጥበቃ 24 ሰዓት Auto-Deposit\n✅ ቀጥታ የቴሌብር እና የ CBE ድጋፍ\n✅ የግብይት ታሪክዎን በግልጽ ማየት ይችላሉ\n\nአሁኑኑ ይቀላቀሉ! ⚡`
+        },
+
+        // ⚡ DASH BINGO
+        {
+            cat: 'BINGO',
+            title: '🔥 የ Dash Bingo ዙር ተጀምሯል!',
+            tag: 'Live Round',
+            btnText: '⚡ ካርድ ቁረጥ (10 ETB)',
+            body: `🔥 <b>የ Dash Bingo አዲስ ዙር አሁን እየተካሄደ ነው!</b>\n\n🎟️ በ 10 ETB ብቻ ዕድለኛ ካርድዎን ይቁረጡ!\n⏱️ በየ 30 ሰከንዱ አዲስ ጨዋታ ይጀምራል\n🔊 በቀጥታ የአማርኛ ድምጽ ጥሪ!\n\n<i>ይህን ዙር እንዳያመልጥዎ!</i> 👇`
+        },
+        {
+            cat: 'BINGO',
+            title: '💰 ድራሹ (Pot Prize) ሰቅሏል!',
+            tag: 'Big Pot',
+            btnText: '🏆 Pot-ኡን ውሰድ',
+            body: `💰 <b>ማስጠንቀቂያ! የ Dash Bingo Pot Prize በከፍተኛ ሁኔታ ጨምሯል!</b>\n\nብዙ ተጫዋቾች አሁን በመጫወት ላይ ናቸው — የዚህ ዙር አሸናፊ ትልቅ ብር ይወስዳል! 🏆\n\n🚀 አሁኑኑ ካርድ #1–999 ውስጥ የእድል ቁጥርዎን ይምረጡ!`
+        },
+        {
+            cat: 'BINGO',
+            title: '🎟️ 2–3 ካርድ ቆርጠው ዕድልዎን ያሳድጉ!',
+            tag: 'Pro Tip',
+            btnText: '🎟️ ካርዶችን ምረጥ',
+            body: `🎟️ <b>የአሸናፊዎች ሚስጥር!</b>\n\nበአንድ ዙር ውስጥ ከ 1 ካርድ ይልቅ <b>2 ወይም 3 ካርዶችን</b> መቁረጥ የማሸነፍ እድልዎን በ 3 እጥፍ ያሳድገዋል! 🔥\n\nእስከ 10 ካርድ በአንድ ጊዜ መቆረጥ ይቻላል — አሁኑኑ ይሞክሩት! ⚡`
+        },
+        {
+            cat: 'BINGO',
+            title: '☀️ የጠዋት የቢንጎ ደስታ!',
+            tag: 'Morning',
+            btnText: '☀️ ጨዋታ ጀምር',
+            body: `☀️ <b>መልካም ጠዋት ውድ የ Dash Bingo ቤተሰቦች!</b>\n\nቀንዎን በአሸናፊነት ይጀምሩ! ☕\nየጠዋቱ የቢንጎ አሬና ክፍት ነው — ቶሎ ካርድ ቆርጠው የመጀመሪያውን ዙር ያሸንፉ! 🎉`
+        },
+        {
+            cat: 'BINGO',
+            title: '🍽️ የምሳ ሰዓት ፈጣን ጨዋታ!',
+            tag: 'Lunch',
+            btnText: '🎮 አንድ ዙር ተጫወት',
+            body: `🍽️ <b>የምሳ እረፍትዎን በ Dash Bingo ያጣፍጡ!</b>\n\nበ 2 ደቂቃ ውስጥ አንድ ዙር ተጫውተው ኪስዎን ይሙሉ! 💰\n\n👉 በቴሌብር እና በ CBE ፈጣን ዲፖዚት ይጠቀሙ።`
+        },
+        {
+            cat: 'BINGO',
+            title: '🌙 የምሽት ሙቅ የቢንጎ ዙሮች!',
+            tag: 'Evening',
+            btnText: '🌙 አሁን ግባ',
+            body: `🌙 <b>የምሽቱ Dash Bingo ሞቅ ብሏል!</b>\n\nአብዛኛው ተጫዋች አሁን መስመር ላይ ነው — ትላልቅ ድራሾች እየወጡ ነው! 🔥\n\nቦታዎን ይያዙና የምሽቱ አሸናፊ ይሁኑ! 🏆`
+        },
+        {
+            cat: 'BINGO',
+            title: '🌟 የቅዳሜና እሁድ ልዩ ቢንጎ!',
+            tag: 'Weekend',
+            btnText: '🌟 ተቀላቀል',
+            body: `🌟 <b>የእረፍት ቀንዎን በድል ያሳልፉ!</b>\n\nቅዳሜና እሁድ በ Dash Bingo ላይ ጨዋታው ቀዝቃዛ አይሆንም! ⚡\n\n🎟️ በ 10 ETB ይቁረጡ — 💰 ወዲያው Withdraw ያድርጉ!`
+        },
+        {
+            cat: 'BINGO',
+            title: '🔊 አዲስ Layout & የአማርኛ ጥሪ!',
+            tag: 'New Design',
+            btnText: '✨ አዲሱን እይ',
+            body: `✨ <b>Dash Bingo በአዲስ እና ፈጣን ዲዛይን መጥቷል!</b>\n\n✅ Telegram Fullscreen (ሙሉ ስክሪን)\n✅ 1–999 ካርዶችን በሰከንድ መምረጫ\n✅ 1 ቁጥር ሲቀርዎት የሚያበራ 🔥 <b>One-Away Alert!</b>\n\nአሁኑኑ ገብተው ይሞክሩት! 🎮`
+        },
+
+        // 🎱 FAST KENO
+        {
+            cat: 'KENO',
+            title: '🎱 Fast Keno — በየ 80 ሰከንዱ 30,000 ETB!',
+            tag: 'Jackpot',
+            btnText: '🎱 Fast Keno ተጫወት',
+            body: `🎱 <b>FAST KENO — በየ 80 ሰከንዱ የቀጥታ እጣ!</b>\n\nከ 1 እስከ 80 ያሉትን የእድል ቁጥሮችዎን ይምረጡና 20 ቁጥሮች ሲወጡ <b>እስከ 30,000 ETB</b> ያሸንፉ! 💰\n\n✅ በ 10 ETB መጀመር ይቻላል\n✅ 100% Provably Fair (Fairness ✅)\n\nአሁኑኑ እድልዎን ይሞክሩ! 🔥`
+        },
+        {
+            cat: 'KENO',
+            title: '⚡ ኬኖ ወይስ ቢንጎ? ሁለቱም አንድ ላይ!',
+            tag: 'Dual Arena',
+            btnText: '🎮 አሬናውን ክፈት',
+            body: `⚡ <b>አንድ ዋሌት — ሁለት ታላላቅ ጨዋታዎች!</b>\n\n1️⃣ <b>Dash Bingo ⚡</b> — በ 10 ETB ካርድ ቆርጠው Pot Prize ያሸንፉ!\n2️⃣ <b>Fast Keno 🎱</b> — በየ 80 ሰከንዱ ቁጥር መርጠው እስከ 30,000 ETB ያሸንፉ!\n\nገንዘብዎ በሁለቱም ጨዋታዎች ላይ በቀጥታ ይሰራል! 💳`
+        },
+        {
+            cat: 'KENO',
+            title: '🎯 የ Fast Keno 10-Spot ፈተና!',
+            tag: 'High Multiplier',
+            btnText: '🎯 ቁጥሮችህን ምረጥ',
+            body: `🎯 <b>ትልቅ Multiplier የሚፈልጉ ከሆነ Fast Keno ለእርስዎ ነው!</b>\n\nከ 1 እስከ 10 ቁጥሮችን ይምረጡ — ብዙ ቁጥሮችዎ በወጡ ቁጥር ትርፍዎ በእጥፍ ይባዛል! 🚀\n\n⏱️ ቀጣዩ እጣ በ 80 ሰከንድ ውስጥ ይወጣል — ፍጠኑ! 🎱`
+        },
+        {
+            cat: 'KENO',
+            title: '🛡️ 100% ፍትሃዊ (Provably Fair) Keno',
+            tag: 'Fairness',
+            btnText: '🎱 Keno ይጫወቱ',
+            body: `🛡️ <b>ፍትሃዊነት እና ግልጽነት — Fast Keno!</b>\n\nእያንዳንዱ የ Fast Keno እጣ በ Provably Fair ሲስተም የተረጋገጠ ነው ✅\n\nቀጥታ ከ Dash Walletዎ ይጫወቱ፣ ሲያሸንፉም ወዲያው Withdraw ያድርጉ! 💸`
+        },
+        {
+            cat: 'KENO',
+            title: '🔥 Fast Keno ላይ ዛሬ እድለኞች እያሸነፉ ነው!',
+            tag: 'Hot Streak',
+            btnText: '🔥 እድልህን ሞክር',
+            body: `🔥 <b>ዛሬ Fast Keno ላይ የቁጥር ዝናብ እየዘነበ ነው!</b>\n\nተጫዋቾች በ 20 እና በ 50 ETB ውርርድ ሺዎችን እያሸነፉ ነው! 🎱💰\n\nያለምንም ጥበቃ አሁኑኑ ገብተው የእርስዎን ቁጥሮች ይምረጡ! 👇`
+        },
+
+        // 🎁 PROMO, REFERRAL, WEEKLY TOP & WIN-BACK
+        {
+            cat: 'PROMO',
+            title: '🏆 የሳምንቱ ከፍተኛ ተጫዋቾች ሽልማት!',
+            tag: 'Weekly Top 10',
+            btnText: '🏆 ደረጃዬን ልይ',
+            body: `🏆 <b>የሳምንቱ 10 ምርጥ ተጫዋቾች ሽልማት!</b>\n\nበዚህ ሳምንት ብዙ የ Dash Bingo ካርዶችን ለቆረጡ 10 ምርጥ ተጫዋቾች ከ <b>200 – 300 ETB</b> ነጻ ሽልማት ይሰጣቸዋል! 🎁\n\nአሁኑኑ ተጨማሪ ካርድ በመቁረጥ ደረጃዎን ከፍ ያድርጉ! ⚡`
+        },
+        {
+            cat: 'PROMO',
+            title: '👥 ጓደኛ ይጋብዙ = 10 ETB በእያንዳንዱ ሰው!',
+            tag: 'Referral',
+            btnText: '🔗 ሊንኬን ልውሰድ',
+            body: `👥 <b>ጓደኛዎን እየጋበዙ ያለ ገደብ ገንዘብ ያግኙ!</b>\n\nየሪፈራል ሊንክዎን ለጓደኞችዎ ያጋሩ 📲\nየጋበዙት ሰው 50 ETB ዲፖዚት አድርጎ ሲጫወት ወዲያውኑ <b>10 ETB</b> ያገኛሉ!\n\n10 ሰው = 100 ETB ነጻ ሒሳብ! 💰`
+        },
+        {
+            cat: 'PROMO',
+            title: '🪫 ሒሳብዎ አልቋል? ተመልሰው ይጀምሩ!',
+            tag: 'Zero Balance',
+            btnText: '💳 አሁኑኑ ዲፖዚት',
+            body: `👋 <b>ሰላም ውድ ተጫዋቻችን!</b>\n\nዋሌትዎ ውስጥ ሒሳብ እንዳለቀ አይተናል! አሁን <b>CBE</b> እና <b>ቴሌብር</b> Auto-Verify ስለሆነ በ 10 ሰከንድ 50 ETB አስገብተው ጨዋታውን መቀጠል ይችላሉ! ⚡\n\n🎯 ዛሬ የእርስዎ ቀን ሊሆን ይችላል — ተመልሰው ይምጡ!`
+        },
+        {
+            cat: 'PROMO',
+            title: '🆕 እንኳን ደህና መጡ — የመጀመሪያ ዲፖዚትዎን ያድርጉ!',
+            tag: 'New Users',
+            btnText: '🚀 የመጀመሪያ ካርድ ቁረጥ',
+            body: `🎈 <b>ወደ Dash Bingo & Fast Keno እንኳን በደህና መጡ!</b>\n\nአካውንትዎ ዝግጁ ነው ✅ አሁን የቀረዎት <b>50 ETB</b> በቴሌብር ወይም በ CBE አስገብተው የመጀመሪያ ጨዋታዎን መጀመር ብቻ ነው!\n\n⚡ ቶሎ Deposit — ቶሎ Withdraw!`
+        },
+        {
+            cat: 'PROMO',
+            title: '🙌 እናመሰግናለን — ታማኝ ተጫዋቾቻችን!',
+            tag: 'VIP Depositors',
+            btnText: '⚡ ወደ አሬና ግባ',
+            body: `💎 <b>ለውድ VIP ተጫዋቾቻችን ምስጋና!</b>\n\nከእኛ ጋር ስለሚጫወቱ ከልብ እናመሰግናለን 🙏\nዛሬም በ <b>Dash Bingo ⚡</b> እና <b>Fast Keno 🎱</b> ላይ አዳዲስ ትላልቅ ዙሮች እየጠበቁዎት ነው!\n\nመልካም እድል! 🍀`
+        },
+        {
+            cat: 'PROMO',
+            title: '⏳ አስታዋሽ — ትልቁ ዙር ሊጀምር ነው!',
+            tag: 'Urgent',
+            btnText: '⏱️ ሳይሞላ ግባ',
+            body: `⏳ <b>ቆጠራው ጀምሯል — 30 ሰከንድ ብቻ!</b>\n\nየሚቀጥለው የ Dash Bingo ዙር ሊጀምር ጥቂት ሰከንዶች ቀርተዋል! 🏃‍♂️💨\n\nቦታዎን ቀድመው ይያዙ! 👇`
+        },
+        {
+            cat: 'PROMO',
+            title: '🧠 የአሸናፊዎች ስትራቴጂ',
+            tag: 'Tips',
+            btnText: '🧠 ሞክረው',
+            body: `🧠 <b>በ Dash Bingo & Fast Keno በብልሃት ይጫወቱ!</b>\n\n1️⃣ Bingo ላይ የተለያዩ ክልሎች (ለምሳሌ #12 እና #455) ካርዶችን ይምረጡ\n2️⃣ Keno ላይ 4–6 ቁጥሮች በተደጋጋሚ ያሸልማሉ\n3️⃣ ሲያሸንፉ ትርፍዎን በጊዜ Withdraw ያድርጉ 💸\n\nአሁኑኑ ይጫወቱ! ⚡`
+        },
+        {
+            cat: 'PROMO',
+            title: '📣 የቴሌግራም ቻናላችንን ይቀላቀሉ (@DashBingo)',
+            tag: 'Channel',
+            btnText: '📢 ቻናሉን ተቀላቀል',
+            body: `📣 <b>የእያንዳንዱን ዙር አሸናፊዎች በቀጥታ ይከታተሉ!</b>\n\nኦፊሴላዊ የቴሌግራም ቻናላችን 👉 <b>@DashBingo</b>\nየደንበኞች ድጋፍ 👉 <b>@Dashagent1</b>\n\nሁሌም አዳዲስ መረጃዎችን ለማግኘት ይቀላቀሉ! 💚`
+        }
+    ];
 
     window.onload = () => {
-        document.getElementById('serverUrl').value = localStorage.getItem('dash_server_url') || '';
-        document.getElementById('adminKey').value = localStorage.getItem('dash_admin_key') || '';
+        const savedUrl = localStorage.getItem('dash_server_url') || 'https://dashserver-wyol.onrender.com';
+        const savedKey = localStorage.getItem('dash_admin_key') || '';
+        document.getElementById('serverUrl').value = savedUrl;
+        document.getElementById('adminKey').value = savedKey;
+
+        renderAudienceGrid();
+        renderTemplates();
+        // Load default catchy template if message is empty
+        applyTemplate(0, false);
     };
 
+    function getCreds() {
+        const serverUrl = document.getElementById('serverUrl').value.trim().replace(/\/$/, '');
+        const adminKey = document.getElementById('adminKey').value.trim();
+        return { serverUrl, adminKey };
+    }
+
+    function connectAndLoadCounts() {
+        const { serverUrl, adminKey } = getCreds();
+        if (!serverUrl || !adminKey) {
+            return showAlert('እባክዎ Render URL እና Admin Key ያስገቡ!', 'error');
+        }
+        localStorage.setItem('dash_server_url', serverUrl);
+        localStorage.setItem('dash_admin_key', adminKey);
+        connectSocket(serverUrl);
+        fetchAudienceCounts();
+    }
+
     function connectSocket(serverUrl) {
+        if (socket && socketServerUrl !== serverUrl) {
+            socket.disconnect();
+            socket = null;
+        }
         if (!socket) {
+            socketServerUrl = serverUrl;
             socket = io(serverUrl, { transports: ['websocket', 'polling'] });
 
+            socket.on('connect', () => {
+                document.getElementById('connDot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                document.getElementById('connText').innerText = 'Live ተገናኝቷል';
+                document.getElementById('connBadge').className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5';
+            });
+
+            socket.on('disconnect', () => {
+                document.getElementById('connDot').className = 'w-2 h-2 rounded-full bg-red-500';
+                document.getElementById('connText').innerText = 'ተቋርጧል';
+                document.getElementById('connBadge').className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-red-500/15 border border-red-500/40 text-red-300 flex items-center gap-1.5';
+            });
+
+            socket.on('connect_error', (err) => {
+                showAlert(`ሰርቨሩን ማግኘት አልተቻለም፦ ${err.message}`, 'error');
+            });
+
             socket.on('broadcast_progress', (data) => {
-                document.getElementById('progContainer').style.display = 'block';
-                document.getElementById('statsText').style.display = 'block';
-                document.getElementById('progBar').style.width = data.percent + '%';
+                document.getElementById('progContainer').classList.remove('hidden');
+                document.getElementById('progBar').style.width = `${data.percent}%`;
                 document.getElementById('progText').innerText = `${data.percent}% (${data.current}/${data.total})`;
-                document.getElementById('statsText').innerText = `✅ የተላከ፦ ${data.sent} | ❌ ያልተላከ፦ ${data.failed}`;
+                document.getElementById('statTotal').innerText = data.total;
+                document.getElementById('statSent').innerText = data.sent;
+                document.getElementById('statFailed').innerText = data.failed;
             });
 
             socket.on('broadcast_paused', () => {
                 isPaused = true;
                 document.getElementById('pauseBtn').innerText = '▶️ Resume (ቀጥል)';
-                showAlert("ማስታወቂያው ለጊዜው ቆሟል (Paused)", "#eccc68");
+                showAlert('ማስታወቂያው ለጊዜው ቆሟል (Paused)', 'warn');
             });
 
             socket.on('broadcast_resumed', () => {
                 isPaused = false;
                 document.getElementById('pauseBtn').innerText = '⏸️ Pause';
-                showAlert("ማስታወቂያው መቀጠል ጀምሯል...", "#7bed9f");
+                showAlert('ማስታወቂያው መላክ ቀጥሏል...', 'success');
             });
 
             socket.on('broadcast_finished', (data) => {
-                document.getElementById('startBtn').style.display = 'block';
-                document.getElementById('controlButtons').style.display = 'none';
-                showAlert(`🎉 ተጠናቋል! በስኬት የተላከ፦ ${data.sent}፣ የቀረ፦ ${data.failed}`, "#2ed573");
+                isPaused = false;
+                document.getElementById('pauseBtn').innerText = '⏸️ Pause';
+                document.getElementById('startBtn').classList.remove('hidden');
+                document.getElementById('controlButtons').classList.add('hidden');
+                showAlert(`🎉 ተጠናቋል! የተላከ፦ ${data.sent} | ያልተላከ፦ ${data.failed}`, 'success');
             });
 
             socket.on('broadcast_error', (err) => {
-                showAlert(`ስህተት፦ ${err}`, "#ff4757");
-                document.getElementById('startBtn').style.display = 'block';
-                document.getElementById('controlButtons').style.display = 'none';
+                showAlert(`ስህተት፦ ${err}`, 'error');
+                document.getElementById('startBtn').classList.remove('hidden');
+                document.getElementById('controlButtons').classList.add('hidden');
             });
         }
     }
 
-    const messageTemplates = {
-        launch: '🎉 <b>የBingo ጨዋታው ተጀምሯል!</b><br><br>አሁኑኑ ይቀላቀሉና ከጓደኞችዎ ጋር ይዝናኑ።<br><i>ዙሩን እንዳያመልጥዎ!</i>',
-        invite: '👥 <b>ጓደኞችዎን ይጋብዙ!</b><br><br>አብራችሁ ይጫወቱ፣ ይዝናኑ፣ የBingo ደስታንም ይጋሩ።<br>ዝግጁ ነዎት? 🎮',
-        reminder: '⏰ <b>የጨዋታ ጊዜ ደርሷል!</b><br><br>Dash Bingoን ይክፈቱና የሚቀጥለውን ዙር ይቀላቀሉ።<br><i>አሁኑኑ ይግቡ!</i>',
-        thanks: '💚 <b>እናመሰግናለን!</b><br><br>ከእኛ ጋር ስለተጫወቱ እናመሰግናለን።<br>በቅርቡ በሚቀጥለው ዙር እንገናኝ! 🎉',
-        challenge: '🎯 <b>የዛሬ የBingo ፈተና ዝግጁ ነው!</b><br><br>ትኩረትዎን ያዘጋጁና ቁጥሮቹን ይከታተሉ።<br><i>ይህን ዙር ይችላሉ?</i>',
-        quick: '⚡ <b>ፈጣን የBingo ጨዋታ ይፈልጋሉ?</b><br><br>ይግቡ፣ ይጫወቱና በጥቂት ጊዜ ይዝናኑ! 🎮',
-        weekend: '🌟 <b>የቅዳሜና እሁድ ደስታ በBingo!</b><br><br>ከጓደኞችዎ ጋር የሚያሳልፉትን ጊዜ ያሳምሩ።<br>አብረን እንጫወት! 🎉',
-        team: '🤝 <b>ቡድንዎን ይሰብስቡ!</b><br><br>ጓደኞችዎን ይጋብዙና የBingo ደስታን በጋራ ይለማመዱ።',
-        focus: '🔢 <b>ቁጥሮቹን በጥንቃቄ ይከታተሉ!</b><br><br>የሚቀጥለው ዙር ጀምሯል።<br><i>ዝግጁ ነዎት?</i>',
-        break: '☕ <b>የእረፍት ጊዜዎን በደስታ ያሳልፉ!</b><br><br>ትንሽ እረፍት ይውሰዱና Dash Bingoን ይጫወቱ።',
-        newround: '🚀 <b>አዲስ ዙር ጀምሯል!</b><br><br>የጨዋታውን ደስታ እንዳያመልጥዎ።<br>አሁኑኑ ይቀላቀሉ! 🎮',
-        evening: '🌙 <b>የምሽት የBingo ጨዋታ ጊዜ!</b><br><br>ቀንዎን በአስደሳች ጨዋታ ይዝጉ።<br><i>እንጫወት!</i>',
-        morning: '☀️ <b>መልካም ጠዋት!</b><br><br>ቀንዎን በBingo ደስታ ይጀምሩ።<br>አሁኑኑ ይቀላቀሉ! 🎉',
-        community: '💬 <b>የDash Bingo ማህበረሰብን ይቀላቀሉ!</b><br><br>ከሌሎች ጋር ይጫወቱና አዝናኝ ጊዜ ያሳልፉ።',
-        ready: '🙌 <b>ተጫዋቾች፣ ዝግጁ ናችሁ?</b><br><br>የBingo ጨዋታው ይጠብቃችኋል።<br><i>አሁኑኑ ይጀምሩ!</i>',
-        fun: '😄 <b>ደስታው ይጀምር!</b><br><br>Dash Bingoን ይክፈቱ፣ ይጫወቱና ይዝናኑ። 🎮',
-        strategy: '🧠 <b>ስትራቴጂዎን ያዘጋጁ!</b><br><br>ቁጥሮቹን ይከታተሉና በጨዋታው ይደሰቱ።<br>መልካም ጨዋታ! ✨',
-        lunch: '🍽️ <b>የምሳ እረፍት ጊዜ ነው!</b><br><br>ከእረፍትዎ ጋር ትንሽ የBingo ደስታ ይጨምሩ።',
-        countdown: '⏳ <b>ቆጠራው ጀምሯል!</b><br><br>የሚቀጥለው የBingo ዙር ሊጀምር ነው።<br><i>ቦታዎን ይያዙ!</i>',
-        welcome: '🎈 <b>ወደ Dash Bingo እንኳን ደህና መጡ!</b><br><br>ይግቡና የጨዋታውን ደስታ ይለማመዱ።<br>መልካም ጨዋታ! 💚',
-        cheer: '👏 <b>ለሁሉም ተጫዋቾች መልካም ዕድል!</b><br><br>በጨዋታው ይደሰቱና እርስ በርስ ያበረታቱ። 🎉',
-        tonight: '🎮 <b>ዛሬ ማታ አብረን እንጫወት!</b><br><br>Dash Bingoን ይክፈቱና የምሽቱን ደስታ ይቀላቀሉ።',
-        sharejoy: '💚 <b>የBingo ደስታን ይጋሩ!</b><br><br>ጓደኛዎን ይጋብዙና አብራችሁ አስደሳች ጊዜ ያሳልፉ።',
-        joinnow: '📣 <b>የBingo ጨዋታው ይጠብቅዎታል!</b><br><br>አሁኑኑ ይቀላቀሉና የሚቀጥለውን ዙር ይጫወቱ። 🎮',
-        nextgame: '✨ <b>ቀጣዩን ጨዋታ እንዳያመልጥዎ!</b><br><br>ይግቡና ከDash Bingo ጋር ይዝናኑ። 🎉'
-    };
-
-    function insertMessageTemplate() {
-        const templateKey = document.getElementById('messageTemplate').value;
-        if (!templateKey) return;
-        document.getElementById('message').value = messageTemplates[templateKey];
-        updateMessagePreview();
+    async function fetchAudienceCounts() {
+        const { serverUrl, adminKey } = getCreds();
+        if (!serverUrl || !adminKey) return;
+        try {
+            const res = await fetch(`${serverUrl}/api/admin/broadcast/audience-counts`, {
+                headers: { 'x-admin-key': adminKey }
+            });
+            if (!res.ok) return showAlert('የአድሚን ቁልፍ ትክክል አይደለም ወይም ሰርቨሩ አዲሱ አይደለም!', 'error');
+            audienceCounts = await res.json();
+            renderAudienceGrid();
+            showAlert('የተጠቃሚዎች ብዛት ተዘምኗል ✅', 'success');
+        } catch (e) {
+            showAlert('ብዛቱን ማምጣት አልተቻለም፦ ' + e.message, 'error');
+        }
     }
 
-    function updateMessagePreview() {
-        const message = document.getElementById('message').value.trim();
-        const content = message || '<span style="color:#777">የመልእክት ቅድመ እይታ እዚህ ይታያል...</span>';
+    function renderAudienceGrid() {
+        const grid = document.getElementById('audienceGrid');
+        grid.innerHTML = AUDIENCES.map(a => {
+            const active = selectedAudience === a.id;
+            const countVal = a.countKey && audienceCounts[a.countKey] !== undefined
+                ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${active ? 'bg-blue-500 text-white' : 'bg-slate-800 text-emerald-300'}">${audienceCounts[a.countKey]}</span>`
+                : '';
+            return `
+                <button type="button" onclick="selectAudience('${a.id}')" class="p-2.5 rounded-2xl text-left transition flex flex-col justify-between gap-1 ${
+                    active
+                        ? 'bg-blue-500/20 border-2 border-blue-400 shadow-lg'
+                        : 'bg-slate-950/90 border border-slate-800 hover:border-slate-600'
+                }">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-sm">${a.icon}</span>
+                        ${countVal}
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-black text-white leading-tight">${a.label}</p>
+                        <span class="text-[9px] text-slate-400">${a.sub}</span>
+                    </div>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function selectAudience(id) {
+        selectedAudience = id;
+        renderAudienceGrid();
+        document.getElementById('customAudienceBox').classList.toggle('hidden', id !== 'CUSTOM');
+        const obj = AUDIENCES.find(a => a.id === id);
+        const cnt = obj?.countKey && audienceCounts[obj.countKey] !== undefined ? ` (${audienceCounts[obj.countKey]} ሰው)` : '';
+        document.getElementById('summaryAudience').innerText = `${obj ? obj.label : id}${cnt}`;
+    }
+
+    function setSpeedMode(mode, btn) {
+        selectedSpeed = mode;
+        document.querySelectorAll('.speed-btn').forEach(b => {
+            b.className = 'speed-btn py-2 px-3 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 text-xs font-bold transition hover:border-slate-600';
+        });
+        btn.className = 'speed-btn py-2 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-300 text-xs font-black transition';
+    }
+
+    function filterTemplates(cat, btn) {
+        activeTemplateCat = cat;
+        document.querySelectorAll('.tcat-btn').forEach(b => {
+            b.className = 'tcat-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap';
+        });
+        btn.className = 'tcat-btn px-3 py-1.5 rounded-xl text-[11px] font-black gradient-blue text-white whitespace-nowrap';
+        renderTemplates();
+    }
+
+    function renderTemplates() {
+        const grid = document.getElementById('templateCardsGrid');
+        const filtered = TEMPLATES
+            .map((t, idx) => ({ ...t, idx }))
+            .filter(t => activeTemplateCat === 'ALL' || t.cat === activeTemplateCat);
+
+        grid.innerHTML = filtered.map(t => `
+            <button type="button" onclick="applyTemplate(${t.idx}, true)" class="p-2.5 rounded-2xl bg-slate-950/95 hover:bg-slate-900 border border-slate-800 hover:border-yellow-400/60 text-left transition active:scale-[0.98] space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-black text-white truncate">${t.title}</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-300 font-bold flex-shrink-0">${t.tag}</span>
+                </div>
+                <p class="text-[10px] text-slate-400 line-clamp-2">${t.body.replace(/<[^>]+>/g, '').replace(/\n+/g, ' ')}</p>
+            </button>
+        `).join('');
+    }
+
+    function applyTemplate(idx, notify = true) {
+        const t = TEMPLATES[idx];
+        if (!t) return;
+        document.getElementById('message').value = t.body;
+        if (t.btnText) document.getElementById('buttonText').value = t.btnText;
+        updatePreview();
+        if (notify) showAlert(`"${t.title}" ተጨምሯል ✅`, 'success');
+    }
+
+    function setBanner(url) {
+        document.getElementById('imageUrl').value = url;
+        updatePreview();
+    }
+
+    function setButtonPreset(text, url) {
+        document.getElementById('buttonText').value = text;
+        document.getElementById('buttonUrl').value = url;
+        updatePreview();
+    }
+
+    function wrapSelection(openTag, closeTag) {
+        const el = document.getElementById('message');
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        const selected = el.value.substring(start, end) || 'ጽሑፍ';
+        el.value = el.value.substring(0, start) + openTag + selected + closeTag + el.value.substring(end);
+        el.focus();
+        updatePreview();
+    }
+
+    function insertEmoji(emoji) {
+        const el = document.getElementById('message');
+        const start = el.selectionStart;
+        el.value = el.value.substring(0, start) + emoji + el.value.substring(el.selectionEnd);
+        el.selectionStart = el.selectionEnd = start + emoji.length;
+        el.focus();
+        updatePreview();
+    }
+
+    function updatePreview() {
+        const rawMsg = document.getElementById('message').value.trim();
+        const imgUrl = document.getElementById('imageUrl').value.trim();
+        const btnText = document.getElementById('buttonText').value.trim();
+        const btnUrl = document.getElementById('buttonUrl').value.trim();
+
+        const previewImg = document.getElementById('previewImg');
+        if (imgUrl) {
+            previewImg.src = imgUrl;
+            previewImg.classList.remove('hidden');
+        } else {
+            previewImg.classList.add('hidden');
+        }
+
+        const btnWrap = document.getElementById('previewBtnWrap');
+        if (btnText && btnUrl) {
+            btnWrap.classList.remove('hidden');
+            document.getElementById('previewInlineBtn').innerText = btnText;
+        } else {
+            btnWrap.classList.add('hidden');
+        }
+
+        const formatted = (rawMsg || '<span style="color:#64748b">መልእክትዎ እዚህ በቴሌግራም መልክ ይታያል...</span>')
+            .replace(/\n/g, '<br>');
+
         document.getElementById('messagePreview').srcdoc =
-            '<!doctype html><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: data:; style-src \'unsafe-inline\'"><body style="font:16px Arial,sans-serif;color:#222;padding:12px;line-height:1.5">' + content + '</body>';
+            '<!doctype html><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">' +
+            '<body style="margin:0;padding:12px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.5;color:#f1f5f9;background:transparent;word-wrap:break-word;">' +
+            '<style>b{color:#fff} code{background:rgba(255,255,255,0.1);padding:1px 4px;border-radius:4px;font-family:monospace;color:#fde047} a{color:#60a5fa}</style>' +
+            formatted + '</body>';
     }
 
-    document.getElementById('message').addEventListener('input', updateMessagePreview);
-    window.addEventListener('load', updateMessagePreview);
+    // Custom IDs & User Search Picker
+    function parseCustomIdsList() {
+        return [...new Set(
+            document.getElementById('customTelegramIds').value
+                .split(/[\s,;]+/)
+                .map(s => s.trim())
+                .filter(s => /^\d{4,15}$/.test(s))
+        )];
+    }
 
+    function updateCustomCount() {
+        document.getElementById('customSelectedCount').innerText = parseCustomIdsList().length;
+    }
+
+    function clearCustomIds() {
+        document.getElementById('customTelegramIds').value = '';
+        updateCustomCount();
+    }
+
+    function openUserPickerModal() {
+        document.getElementById('userPickerModal').classList.remove('hidden');
+        loadUsersForPicker();
+    }
+
+    function closeUserPickerModal() {
+        document.getElementById('userPickerModal').classList.add('hidden');
+    }
+
+    function debounceUserSearch() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadUsersForPicker, 300);
+    }
+
+    async function loadUsersForPicker() {
+        const { serverUrl, adminKey } = getCreds();
+        const listEl = document.getElementById('userPickerList');
+        if (!serverUrl || !adminKey) {
+            listEl.innerHTML = '<div class="text-center text-xs text-red-400 py-6">መጀመሪያ Render URL እና Admin Key ያስገቡ!</div>';
+            return;
+        }
+        const q = document.getElementById('userSearchInput').value.trim();
+        listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-6">በመፈለግ ላይ...</div>';
+        try {
+            const res = await fetch(`${serverUrl}/api/admin/users/list?q=${encodeURIComponent(q)}&limit=100`, {
+                headers: { 'x-admin-key': adminKey }
+            });
+            const rows = await res.json();
+            if (!Array.isArray(rows) || rows.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-slate-500 py-6">ምንም ተጠቃሚ አልተገኘም</div>';
+                return;
+            }
+            loadedPickerUsers = rows;
+            const currentSet = new Set(parseCustomIdsList());
+            listEl.innerHTML = rows.map(u => {
+                const tgId = String(u.telegram_id);
+                const checked = currentSet.has(tgId) ? 'checked' : '';
+                return `
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500/40 cursor-pointer text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" ${checked} onchange="togglePickedUser('${tgId}', this.checked)" class="rounded bg-slate-900 border-slate-700">
+                            <div class="min-w-0">
+                                <p class="font-bold text-white truncate">${u.first_name || 'ተጫዋች'} <span class="text-blue-400 font-normal">${u.username ? '@' + u.username : ''}</span></p>
+                                <span class="text-[10px] font-mono text-slate-400">ID: ${tgId}</span>
+                            </div>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <p class="font-black text-emerald-400">${parseFloat(u.real_balance || 0).toFixed(0)} ETB</p>
+                            <span class="text-[9px] text-slate-500">Dep: ${parseFloat(u.total_deposited || 0).toFixed(0)}</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+        } catch (e) {
+            listEl.innerHTML = `<div class="text-center text-xs text-red-400 py-6">ስህተት፦ ${e.message}</div>`;
+        }
+    }
+
+    function togglePickedUser(tgId, isChecked) {
+        const set = new Set(parseCustomIdsList());
+        if (isChecked) set.add(tgId);
+        else set.delete(tgId);
+        document.getElementById('customTelegramIds').value = Array.from(set).join(', ');
+        updateCustomCount();
+    }
+
+    function selectAllLoadedUsers() {
+        const set = new Set(parseCustomIdsList());
+        loadedPickerUsers.forEach(u => set.add(String(u.telegram_id)));
+        document.getElementById('customTelegramIds').value = Array.from(set).join(', ');
+        updateCustomCount();
+        loadUsersForPicker();
+    }
+
+    // BROADCAST LAUNCH
     function startBroadcast() {
-        const serverUrl = document.getElementById('serverUrl').value.trim().replace(/\/$/, "");
-        const adminKey = document.getElementById('adminKey').value.trim();
+        const { serverUrl, adminKey } = getCreds();
         const message = document.getElementById('message').value.trim();
         const imageUrl = document.getElementById('imageUrl').value.trim();
         const buttonText = document.getElementById('buttonText').value.trim();
         const buttonUrl = document.getElementById('buttonUrl').value.trim();
+        const isWebApp = document.getElementById('isWebApp').checked;
+        const customTelegramIds = parseCustomIdsList();
 
         if (!serverUrl || !adminKey) {
-            alert("እባክዎ Render URL እና Admin Key ያስገቡ!");
-            return;
+            return showAlert('እባክዎ Render URL እና Admin Key ያስገቡ!', 'error');
+        }
+        if (!message) {
+            return showAlert('እባክዎ የሚላከውን መልእክት ይጻፉ ወይም አብነት ይምረጡ!', 'error');
+        }
+        if (selectedAudience === 'CUSTOM' && customTelegramIds.length === 0) {
+            return showAlert('እባክዎ ቢያንስ 1 Telegram ID ይምረጡ!', 'error');
         }
 
         localStorage.setItem('dash_server_url', serverUrl);
@@ -320,39 +921,57 @@
 
         connectSocket(serverUrl);
 
-        document.getElementById('startBtn').style.display = 'none';
-        document.getElementById('controlButtons').style.display = 'flex';
-        showAlert("ማስታወቂያው እየተላከ ነው...", "#7bed9f");
+        isPaused = false;
+        document.getElementById('pauseBtn').innerText = '⏸️ Pause';
+        document.getElementById('progBar').style.width = '0%';
+        document.getElementById('progText').innerText = '0%';
+        document.getElementById('statTotal').innerText = '...';
+        document.getElementById('statSent').innerText = '0';
+        document.getElementById('statFailed').innerText = '0';
+        document.getElementById('progContainer').classList.remove('hidden');
+        document.getElementById('startBtn').classList.add('hidden');
+        document.getElementById('controlButtons').classList.remove('hidden');
+        showAlert('🚀 ማስታወቂያው በከፍተኛ ፍጥነት እየተላከ ነው...', 'success');
 
         socket.emit('start_broadcast', {
-            adminKey, message, imageUrl, buttonText, buttonUrl, isWebApp: false
+            adminKey,
+            message,
+            imageUrl,
+            buttonText,
+            buttonUrl,
+            isWebApp,
+            targetAudience: selectedAudience,
+            customTelegramIds,
+            speedMode: selectedSpeed
         });
     }
 
     function togglePause() {
         if (!socket) return;
-        if (!isPaused) {
-            socket.emit('pause_broadcast');
-        } else {
-            socket.emit('resume_broadcast');
-        }
+        socket.emit(isPaused ? 'resume_broadcast' : 'pause_broadcast');
     }
 
     function stopBroadcast() {
         if (!socket) return;
-        if (confirm("እርግጠኛ ነዎት ማስታወቂያው ይቁም?")) {
+        if (confirm('እርግጠኛ ነዎት ማስታወቂያው ይቁም?')) {
             socket.emit('stop_broadcast');
-            showAlert("ማስታወቂያው እንዲቆም ተደርጓል!", "#ff4757");
+            showAlert('ማስታወቂያው እንዲቆም ተደርጓል!', 'error');
         }
     }
 
-    function showAlert(txt, color) {
+    function showAlert(txt, type = 'info') {
         const box = document.getElementById('alertBox');
         box.innerText = txt;
-        box.style.background = color + '22';
-        box.style.border = '1px solid ' + color;
-        box.style.color = color;
-        box.style.display = 'block';
+        box.classList.remove('hidden');
+        if (type === 'success') {
+            box.className = 'p-3 rounded-2xl text-xs font-bold text-center bg-emerald-500/15 border border-emerald-500/40 text-emerald-300';
+        } else if (type === 'error') {
+            box.className = 'p-3 rounded-2xl text-xs font-bold text-center bg-red-500/15 border border-red-500/40 text-red-300';
+        } else if (type === 'warn') {
+            box.className = 'p-3 rounded-2xl text-xs font-bold text-center bg-amber-500/15 border border-amber-500/40 text-amber-300';
+        } else {
+            box.className = 'p-3 rounded-2xl text-xs font-bold text-center bg-blue-500/15 border border-blue-500/40 text-blue-300';
+        }
     }
 </script>
 
